@@ -1,0 +1,11 @@
+# Assignment text from the professor (not redistributable)
+ASSIGNEMENT OFFICIAL.pdf
+
+# Personal notes, will become the README
+relation.md
+
+# Downloaded arXiv data and generated vectors (regenerate locally)
+data/
+
+__pycache__/
+*.pyc
