@@ -1,6 +1,7 @@
 import os
 import json
 from file_ranking import FileRanking
+from arxiv_client import ArxivClient
 from pathlib import Path
 
 
@@ -12,6 +13,7 @@ PAPER_PATH = DATA_DIR / "abstracts"
 if __name__ == "__main__":
 
     fr = FileRanking()
+    arxivC = ArxivClient()
 
     files = os.listdir(PAPER_PATH)
     documents = {}
@@ -26,4 +28,7 @@ if __name__ == "__main__":
     # To regenerate the tf_idf vector, it will create a file that it will save to use it later to not have to regenerate it every time
     #fr.generate_tf_idf(documents)
 
-    print(fr.rank("Axiom team's system submission for Task 3")[:10])
+    #print(fr.rank("Axiom team's system submission for Task 3")[:10])
+
+    print(arxivC.fetch_corspus())
+

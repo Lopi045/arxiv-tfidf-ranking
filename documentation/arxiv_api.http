@@ -54,8 +54,8 @@
 @mirror = https://export.arxiv.org
 
 
-### 1. Latest 100 papers of one category (what data/abstracts was built with)
-GET {{base}}?search_query=cat:cs.CL&sortBy=submittedDate&sortOrder=descending&max_results=100
+### 1. Latest 100 papers(what data/abstracts was built with)
+GET {{base}}?search_query=sortBy=submittedDate&sortOrder=descending&max_results=100
 
 
 ### 2. Same, second page (results 100-199)
