@@ -1,5 +1,3 @@
-import os
-import json
 from file_ranking import FileRanking
 from arxiv_client import ArxivClient
 from pathlib import Path
@@ -21,6 +19,8 @@ if __name__ == "__main__":
             fr.generate_tf(arxivC.fetch_corspus(start=i*2000, max_result=2000, searchable_categories=[category]))
 
     fr.generate_doc_normalization()
+
+    print(fr.rank("computer graphics separates building"))
 
     
 
