@@ -37,8 +37,8 @@ if __name__ == "__main__":
     # Last paper published, fetched before the download so a paper published meanwhile is not marked as seen
     last = arxivC.fetch_corspus(max_result=1)[0]
 
-    # if the last.json file doens't exist generaate all the data that we need
-    if not os.path.isfile(DATABASE / 'last.json'):
+    # if the last.json or the indexes file doens't exist generaate all the data that we need
+    if not os.path.isfile(DATABASE / 'last.json') or not os.path.isfile(DATABASE / 'idexes.json'):
         crete_tf(fr, arxivC)
 
     else:
@@ -47,6 +47,9 @@ if __name__ == "__main__":
             file = json.load(f)
         if file['published'] < last['published']:
             crete_tf(fr, arxivC)
+        else:
+            # nothing new: load the indexes saved by the last run
+            fr.load_indexes()
 
     # save the last paper published
     with open(DATABASE / 'last.json', 'w', encoding="utf-8") as f:

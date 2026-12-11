@@ -137,6 +137,21 @@ class FileRanking:
             }, f)
 
 
+    def load_indexes(self):
+        """
+        Load the index saved by generate_doc_normalization (idexes.json).
+
+        After this call rank can be used directly, without downloading and
+        preprocessing the papers again.
+        """
+        with open(DATABASE / 'idexes.json', 'r', encoding="utf-8") as f:
+            data = json.load(f)
+
+        self.tf = data["tf"]
+        self.doc_len = data["doc_len"]
+        self.norms = data["norms"]
+
+
 
     def rank(self, query, head=10):
         """
