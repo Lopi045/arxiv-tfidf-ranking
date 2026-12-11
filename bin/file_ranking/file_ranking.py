@@ -1,4 +1,5 @@
 import nltk
+import json
 import math
 
 from nltk.corpus import stopwords
@@ -11,6 +12,9 @@ nltk.download("punkt")
 nltk.download("punkt_tab")
 nltk.download("stopwords")
 stop_words = set(stopwords.words("english"))
+
+DATA_DIR = Path(__file__).resolve().parent.parent.parent / "data"
+DATABASE = DATA_DIR / "database"
 
 
 class FileRanking:
@@ -124,6 +128,13 @@ class FileRanking:
         # Generate the normalization of each file
         for doc_id, s in sums.items():
             self.norms[doc_id] =  math.sqrt(s) 
+
+        with open(DATABASE / 'idexes.json', 'w', encoding="utf-8") as f:
+            json.dump({
+                "tf": self.tf,
+                "doc_len": self.doc_len,
+                "norms": self.norms
+            }, f)
 
 
 
