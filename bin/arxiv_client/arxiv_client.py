@@ -13,18 +13,16 @@ NAMESPACES = {
     "arxiv": "http://arxiv.org/schemas/atom",
 }
 
-# arXiv category code -> label of the research area asked by the assignment
-CATEGORIES = {
-    "cs.CL": "Natural Language Processing",
-    "cs.CV": "Computer Vision",
-    "cs.RO": "Robotics",
-    "cs.LG": "Machine Learning",
-}
-
-
 
 class ArxivClient:
     """Minimal client for the arXiv API (https://info.arxiv.org/help/api/)."""
+    CATEGORIES = {
+        "cs.CL": "Natural Language Processing",
+        "cs.CV": "Computer Vision",
+        "cs.RO": "Robotics",
+        "cs.LG": "Machine Learning",
+    }
+
 
     def __init__(self, base_url=BASE_URL, timeout=TIMEOUT, rate_limit=RATE_LIMIT):
         """
@@ -55,6 +53,7 @@ class ArxivClient:
             max_result: number of papers to fetch.
             sort_by: "submittedDate", "lastUpdatedDate" or "relevance".
             sort_order: "descending" or "ascending".
+            searchable_categories: list of codes for the categories that you can finde in the class vairable .CATEGORIES.keys()
 
         Returns:
             list[dict]: one dict per paper, see _parse_entry.
@@ -115,7 +114,7 @@ class ArxivClient:
             "abstract": text("a:summary"),
             "authors": [a.text for a in entry.findall("a:author/a:name", NAMESPACES)],
             "published": text("a:published"),
-            "label": CATEGORIES.get(primary),
+            "label": self.CATEGORIES.get(primary),
         }
 
 

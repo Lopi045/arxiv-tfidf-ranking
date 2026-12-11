@@ -15,20 +15,12 @@ if __name__ == "__main__":
     fr = FileRanking()
     arxivC = ArxivClient()
 
-    files = os.listdir(PAPER_PATH)
-    documents = {}
+    for category in arxivC.CATEGORIES:
+        # arXiv give the possibility to retrive only the 10 000 documents via api so for each of the 4 category i will end up with 40 000 doc
+        for i in range(5):
+            fr.generate_tf(arxivC.fetch_corspus(start=i*2000, max_result=2000, searchable_categories=[category]))
 
-    for file in files:
-        with open(os.path.join(PAPER_PATH, file), "r", encoding="utf-8") as f:
-            data = json.load(f)
-        for paper_id, paper in data.items():
-            documents[paper_id] = paper["abstract"]
+    fr.generate_doc_normalization()
 
-
-    # To regenerate the tf_idf vector, it will create a file that it will save to use it later to not have to regenerate it every time
-    #fr.generate_tf_idf(documents)
-
-    #print(fr.rank("Axiom team's system submission for Task 3")[:10])
-
-    print(arxivC.fetch_corspus(start=0, max_result=2000))
+    
 
