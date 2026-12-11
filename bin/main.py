@@ -21,4 +21,7 @@ if __name__ == "__main__":
             documents[paper_id] = paper["abstract"]
 
 
-    fr.generate_tf_idf(documents)
+    # To regenerate the tf_idf vector, it will create a file that it will save to use it later to not have to regenerate it every time
+    #fr.generate_tf_idf(documents)
+
+    print(fr.rank("Axiom team's system submission for Task 3")[:10])
