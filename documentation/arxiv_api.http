@@ -1,0 +1,153 @@
+# arXiv API: request examples
+#
+# Run them in VS Code with the "REST Client" extension (humao.rest-client)
+# or in JetBrains IDEs: click "Send Request" above each request.
+#
+# Docs: https://info.arxiv.org/help/api/user-manual.html
+#
+# Basics
+#   - Single endpoint, GET only, no API key, no auth.
+#   - Use HTTPS: plain http:// answers 301 and redirects to https://.
+#   - Response is Atom XML (not JSON). Python: xml.etree.ElementTree.
+#   - Rate limit: max 1 request every 3 seconds. Keep time.sleep(3) between calls.
+#   - max_results: up to 2000 per call. Page with start=0, 100, 200, ...
+#
+# Query parameters
+#   search_query   what to search (see prefixes below)
+#   id_list        comma separated arXiv ids, e.g. 2612.17319v1,2612.17287v1
+#   start          offset of the first result (pagination)
+#   max_results    how many results to return
+#   sortBy         relevance | lastUpdatedDate | submittedDate
+#   sortOrder      ascending | descending
+#
+# search_query field prefixes
+#   cat:   category (cs.CL, cs.CV, cs.RO, cs.LG, ...)
+#   ti:    title
+#   abs:   abstract
+#   au:    author
+#   all:   every field
+#   submittedDate:[YYYYMMDDHHMM TO YYYYMMDDHHMM]
+# Boolean operators: AND, OR, ANDNOT. Spaces become "+", quotes become %22.
+#
+# Response: what to read in each <entry>
+#   <id>                         http://arxiv.org/abs/<arxiv_id>   -> split on "/abs/"
+#   <title>                      title (contains newlines: " ".join(text.split()))
+#   <summary>                    the ABSTRACT (newlines as above)
+#   <author><name>               one tag per author
+#   <published>                  first submission date
+#   <updated>                    last version date
+#   <arxiv:primary_category>     main category, attribute "term" -> use it as label
+#   <category>                   every category, cross-listing included
+#   <link title="pdf">           link to the PDF
+# Header of the feed:
+#   <opensearch:totalResults>    how many results match in total
+#   <opensearch:startIndex>      the "start" you sent
+#
+# Namespaces for ElementTree:
+#   {"a": "http://www.w3.org/2005/Atom", "arxiv": "http://arxiv.org/schemas/atom"}
+
+# Variables must be declared here, before the first ###: httpYac makes them global.
+# A variable declared after a ### exists only inside that request.
+# Do not name a variable "export": {{...}} is evaluated as JavaScript and
+# "export" is a reserved word (SyntaxError: Unexpected token 'export').
+@base = https://export.arxiv.org/api/query
+@mirror = https://export.arxiv.org
+
+
+### 1. Latest 100 papers of one category (what data/abstracts was built with)
+GET {{base}}?search_query=cat:cs.CL&sortBy=submittedDate&sortOrder=descending&max_results=100
+
+
+### 2. Same, second page (results 100-199)
+GET {{base}}?search_query=cat:cs.CL&sortBy=submittedDate&sortOrder=descending&start=100&max_results=100
+
+
+### 3. Only a small sample, quick to read in the response panel
+GET {{base}}?search_query=cat:cs.RO&sortBy=submittedDate&sortOrder=descending&max_results=2
+
+
+### 4. Specific papers by id (e.g. to refresh one paper or show the results of rank())
+GET {{base}}?id_list=2612.17319v1,2612.17287v1
+
+
+### 5. Keyword in the abstract, restricted to one category
+# "machine translation" in the abstract AND category cs.CL
+GET {{base}}?search_query=abs:%22machine+translation%22+AND+cat:cs.CL&sortBy=relevance&max_results=5
+
+
+### 6. Keyword in the title
+GET {{base}}?search_query=ti:segmentation+AND+cat:cs.CV&sortBy=submittedDate&sortOrder=descending&max_results=5
+
+
+### 7. Papers by author
+GET {{base}}?search_query=au:Hinton&sortBy=submittedDate&sortOrder=descending&max_results=5
+
+
+### 8. Date range: cs.CL papers submitted between 1 and 11 December 2026
+# Brackets must be encoded: [ = %5B, ] = %5D
+GET {{base}}?search_query=cat:cs.CL+AND+submittedDate:%5B202612010000+TO+202612112359%5D&sortBy=submittedDate&sortOrder=descending&max_results=10
+
+
+### 9. More categories at once (OR)
+GET {{base}}?search_query=cat:cs.CL+OR+cat:cs.CV&sortBy=submittedDate&sortOrder=descending&max_results=5
+
+
+### 10. Exclude cross-listed papers (ANDNOT)
+# cs.CV papers that are NOT also in cs.LG: cleaner labels for classification
+GET {{base}}?search_query=cat:cs.CV+ANDNOT+cat:cs.LG&sortBy=submittedDate&sortOrder=descending&max_results=5
+
+
+### 11. Edge case: unknown category -> 200 OK with totalResults = 0 and no <entry>
+# The API does not return an error: check totalResults / the number of entries yourself.
+GET {{base}}?search_query=cat:cs.XX&max_results=1
+
+
+### 12. Edge case: id that does not exist -> 200 OK with totalResults = 0
+GET {{base}}?id_list=9999.99999
+
+
+### 13. Edge case: no sortBy -> results are NOT the latest ones
+# Without sortBy=submittedDate you get old papers mixed in (e.g. from 2019).
+GET {{base}}?search_query=cat:cs.CV&max_results=3
+
+
+
+# ---------------------------------------------------------------------------
+# FULL TEXT
+# ---------------------------------------------------------------------------
+# The API above returns only the abstract. The full text is NOT in the API:
+# it is served by other URLs, one request per paper, same <arxiv_id>.
+#
+# For automated downloads arXiv asks to use the export.arxiv.org mirror
+# (not arxiv.org) and to keep the 1 request every 3 seconds limit.
+#
+#   html   -> text/html        parse with stdlib html.parser (recommended)
+#   pdf    -> application/pdf  needs an external library (pypdf, pdfminer)
+#   src    -> application/gzip raw LaTeX in a tar.gz (stdlib tarfile), messy
+#
+# HTML is generated from the LaTeX source: for some papers the conversion fails
+# and there is no HTML page. Always handle that case (e.g. fall back to the abstract).
+# Size: ~200-800 KB per paper in HTML, against ~1 KB for the abstract.
+
+# Uses the {{mirror}} variable declared at the top of the file.
+
+
+### 14. Full text as HTML (recommended)
+# Useful content: the <p class="ltx_p"> tags inside <article class="ltx_document ...">.
+# Their id tells the section: S1.p1.1 = section 1, S2.SS1.p1.1 = section 2.1.
+# Skip <math>, <script>, <style> and the bibliography section (class "ltx_bibliography").
+GET {{mirror}}/html/2612.17287v1
+
+
+### 15. Full text as PDF
+# The response panel shows binary data: save it to a .pdf to read it.
+GET {{mirror}}/pdf/2612.17287v1
+
+
+### 16. LaTeX source (tar.gz)
+# /e-print/<id> answers 301 and redirects here, so call /src/ directly.
+GET {{mirror}}/src/2612.17287v1
+
+
+### 17. Old papers have HTML too (e.g. "Attention Is All You Need", 2017)
+GET {{mirror}}/html/1706.03762v1
