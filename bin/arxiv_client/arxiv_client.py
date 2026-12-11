@@ -43,7 +43,7 @@ class ArxivClient:
 
 
 
-    def fetch_corspus(self, start=0, max_result=100, sort_by="submittedDate", sort_order="descending"):
+    def fetch_corspus(self, start=0, max_result=100, sort_by="submittedDate", sort_order="descending", searchable_categories=CATEGORIES):
         """
         Download a page of papers from the categories in CATEGORIES.
 
@@ -67,7 +67,7 @@ class ArxivClient:
         self.last_request_time  = time.time()
 
         # Defining my enpoint
-        categories = " OR ".join(f"cat:{c}" for c in CATEGORIES)   
+        categories = " OR ".join(f"cat:{c}" for c in searchable_categories)   
         params = urllib.parse.urlencode({
             "search_query": categories,
             "sortBy": sort_by,

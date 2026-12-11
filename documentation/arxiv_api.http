@@ -55,7 +55,7 @@
 
 
 ### 1. Latest 100 papers(what data/abstracts was built with)
-GET {{base}}?search_query=sortBy=submittedDate&sortOrder=descending&max_results=100
+GET {{base}}?search_query=cat:cs.CL&sortBy=submittedDate&sortOrder=descending&max_results=100
 
 
 ### 2. Same, second page (results 100-199)

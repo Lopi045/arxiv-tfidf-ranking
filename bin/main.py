@@ -30,5 +30,5 @@ if __name__ == "__main__":
 
     #print(fr.rank("Axiom team's system submission for Task 3")[:10])
 
-    print(arxivC.fetch_corspus())
+    print(arxivC.fetch_corspus(start=0, max_result=2000))
 
