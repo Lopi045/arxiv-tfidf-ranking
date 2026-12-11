@@ -1,6 +1,6 @@
 import os
 import json
-import FileRanking as fr
+from file_ranking import FileRanking
 from pathlib import Path
 
 
@@ -10,6 +10,8 @@ PAPER_PATH = DATA_DIR / "abstracts"
 
 
 if __name__ == "__main__":
+
+    fr = FileRanking()
 
     files = os.listdir(PAPER_PATH)
     documents = {}
