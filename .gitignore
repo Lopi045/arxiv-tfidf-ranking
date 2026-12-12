@@ -4,8 +4,9 @@ ASSIGNEMENT OFFICIAL.pdf
 # Personal notes, will become the README
 relation.md
 
-# Downloaded arXiv data and generated vectors (regenerate locally)
-data/
+# Old test data (the files in data/database are tracked: they are needed to run the project)
+data/abstracts/
+data/vectors.json
 
 __pycache__/
 *.pyc

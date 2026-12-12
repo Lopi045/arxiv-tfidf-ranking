@@ -25,6 +25,38 @@ def crete_tf(fr, arxivC):
     fr.generate_doc_normalization()
 
 
+def search(fr, papers, query, head=10):
+    """
+    Rank the papers against a query and build the response with their metadata.
+
+    Args:
+        fr: FileRanking with the index already built or loaded.
+        papers: paper_id -> paper dict, as saved in papers.json.
+        query: text of the query, in natural language.
+        head: maximum number of results.
+
+    Returns:
+        dict: {"query": ..., "results": [...]}, one result per paper, from the most similar.
+    """
+    results = []
+    for paper_id, score in fr.rank(query, head):
+        paper = papers[paper_id]
+        results.append({
+            "id": paper_id,
+            "version": paper["version"],
+            "score": score,
+            "title": " ".join(paper["title"].split()),
+            "authors": paper["authors"],
+            "published": paper["published"],
+            "label": paper["label"],
+            "abstract": " ".join(paper["abstract"].split()),
+            "link": f"https://arxiv.org/abs/{paper_id}",
+            "pdf": f"https://arxiv.org/pdf/{paper_id}",
+        })
+
+    return {"query": query, "results": results}
+
+
 
 if __name__ == "__main__":
 
@@ -57,7 +89,11 @@ if __name__ == "__main__":
 
     
     
-    print(fr.rank("computer graphics separates building"))
+    # Metadata of the papers, saved by crete_tf
+    with open(DATABASE / 'papers.json', 'r', encoding="utf-8") as f:
+        papers = json.load(f)
+
+    print(json.dumps(search(fr, papers, "computer graphics separates building"), indent=2, ensure_ascii=False))
 
     
 
