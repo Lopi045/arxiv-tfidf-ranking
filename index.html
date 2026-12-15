@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>arXiv TF–IDF search</title>
+<meta name="description" content="Search recent arXiv papers on NLP, computer vision, robotics and machine learning with TF–IDF and cosine similarity.">
+<style>
+:root {
+    color-scheme: light dark;
+    --bg: light-dark(#ffffff, #0d1416);
+    --ink: light-dark(#14161a, #e6ecec);
+    --muted: light-dark(#566064, #9aa8aa);
+    --rule: light-dark(#dde3e4, #263235);
+    --accent: light-dark(#0b5d63, #7fd0d4);
+    --band: light-dark(#0b5d63, #0a3d42);
+}
+* { box-sizing: border-box; min-width: 0; }
+body {
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    background: var(--bg);
+    color: var(--ink);
+    font: 16px/1.55 system-ui, "Segoe UI", Roboto, sans-serif;
+}
+header, main, footer { padding-inline: max(5vw, 16px); }
+header > *, main > *, footer > * { max-width: 800px; margin-inline: auto; }
+
+/* Search band: tall on the first visit, compact once there are results */
+header { background: var(--band); color: #fff; padding-block: clamp(56px, 16vh, 150px); }
+body.searched header { padding-block: 24px; }
+h1 { margin-block: 0 8px; font: 400 clamp(32px, 6vw, 48px)/1.05 Georgia, "Times New Roman", serif; }
+body.searched h1 { font-size: 26px; }
+header p { margin-block: 0 24px; color: #d3e6e7; }
+body.searched header p, body.searched #examples { display: none; }
+
+form { display: flex; flex-wrap: wrap; gap: 8px; }
+input, select, button { height: 48px; border: 0; border-radius: 6px; font: inherit; }
+input { flex: 1 1 260px; padding-inline: 16px; background: #fff; color: #14161a; }
+select { padding-inline: 10px; background: #fff; color: #14161a; }
+form button { padding-inline: 24px; background: #14161a; color: #fff; font-weight: 600; cursor: pointer; }
+:focus-visible { outline: 3px solid #ffd84a; outline-offset: 2px; }
+
+#examples { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+#examples button {
+    height: auto; min-height: 44px; padding: 8px 14px;
+    background: transparent; color: #fff; border: 1px solid #ffffff80; cursor: pointer;
+}
+#examples button:hover { background: #ffffff1f; }
+
+main { flex: 1; padding-block: 20px 48px; }
+#status { color: var(--muted); }
+progress { display: block; width: 100%; height: 6px; accent-color: var(--accent); }
+ol { margin-block: 0; padding: 0; list-style: none; }
+li { padding-block: 22px; border-top: 1px solid var(--rule); }
+h2 { margin: 0; font: 400 21px/1.3 Georgia, "Times New Roman", serif; overflow-wrap: anywhere; }
+a { color: var(--accent); }
+h2 a { text-decoration: none; }
+h2 a:hover { text-decoration: underline; }
+li p { margin-block: 6px; overflow-wrap: anywhere; }
+.meta, .authors { color: var(--muted); font-size: 14px; }
+summary { padding-block: 10px; color: var(--accent); cursor: pointer; }
+footer { padding-block: 20px; border-top: 1px solid var(--rule); color: var(--muted); font-size: 14px; }
+[hidden] { display: none !important; }
+</style>
+</head>
+<body>
+
+<header>
+    <h1>arXiv TF–IDF search</h1>
+    <p>Recent papers on NLP, computer vision, robotics and machine learning, ranked by cosine similarity.</p>
+    <form id="form">
+        <input id="query" type="search" placeholder="Describe what you are looking for" aria-label="Search query" autocomplete="off" required autofocus>
+        <select id="head" aria-label="Number of results">
+            <option value="10">10 results</option>
+            <option value="25">25 results</option>
+            <option value="50">50 results</option>
+        </select>
+        <button>Search</button>
+    </form>
+    <div id="examples">
+        <button type="button">robot grasping with reinforcement learning</button>
+        <button type="button">machine translation evaluation</button>
+        <button type="button">medical image segmentation</button>
+    </div>
+</header>
+
+<main>
+    <p id="status" role="status">Starting…</p>
+    <progress id="progress" aria-label="Loading"></progress>
+    <ol id="results"></ol>
+</main>
+
+<footer>
+    <p>Thank you to arXiv for use of its open access interoperability. <a href="https://github.com/Lopi045/arxiv-tfidf-ranking">Source code</a></p>
+</footer>
+
+<template id="result">
+    <li>
+        <h2><a></a></h2>
+        <p class="meta"></p>
+        <p class="authors"></p>
+        <details><summary>Abstract</summary><p class="abstract"></p></details>
+        <a class="pdf">PDF</a>
+    </li>
+</template>
+
+<script src="https://cdn.jsdelivr.net/pyodide/v314.0.8/full/pyodide.js"></script>
+<script>
+// The ranking is the Python code in bin/, executed in the browser by Pyodide.
+// These files are copied in Pyodide's virtual file system with the same folders as the repository.
+const FILES = [
+    "bin/main.py",
+    "bin/arxiv_client/__init__.py",
+    "bin/arxiv_client/arxiv_client.py",
+    "bin/file_ranking/__init__.py",
+    "bin/file_ranking/file_ranking.py",
+    "data/nltk_data/corpora/stopwords/english",
+    "data/nltk_data/tokenizers/punkt_tab/english/abbrev_types.txt",
+    "data/nltk_data/tokenizers/punkt_tab/english/collocations.tab",
+    "data/nltk_data/tokenizers/punkt_tab/english/ortho_context.tab",
+    "data/nltk_data/tokenizers/punkt_tab/english/sent_starters.txt",
+    "data/database/idexes.json",
+    "data/database/papers.json",
+];
+
+const SETUP = `
+import json, os, sys
+os.environ["NLTK_DATA"] = "/app/data/nltk_data"
+sys.path.insert(0, "/app/bin")
+
+# The NLTK data is already in the repository, and downloads do not work in the browser
+import nltk
+nltk.download = lambda *args, **kwargs: True
+
+from main import DATABASE, search
+from file_ranking import FileRanking
+
+fr = FileRanking()
+fr.load_indexes()
+with open(DATABASE / "papers.json", encoding="utf-8") as f:
+    papers = json.load(f)
+
+    
+def search_json(query, head):
+    return json.dumps(search(fr, papers, query, head))
+
+json.dumps({"count": len(papers), "latest": max(p["published"] for p in papers.values())})
+`;
+
+const $ = id => document.getElementById(id);
+const formatDate = iso => new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
+// Let the browser draw the new status before Python blocks the page
+const paint = () => new Promise(resolve => setTimeout(resolve, 50));
+
+let received = 0;
+
+async function download(path) {
+    const response = await fetch(path);
+    if (!response.ok) throw new Error(`${path}: HTTP ${response.status}`);
+
+    const chunks = [];
+    const reader = response.body.getReader();
+    for (;;) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        chunks.push(value);
+        received += value.length;
+        $("status").textContent = `Loading the papers… ${(received / 1e6).toFixed(0)} MB`;
+    }
+    return new Uint8Array(await new Blob(chunks).arrayBuffer());
+}
+
+async function start() {
+    const [pyodide, ...contents] = await Promise.all([
+        loadPyodide().then(async py => { await py.loadPackage("nltk"); return py; }),
+        ...FILES.map(download),
+    ]);
+
+    $("status").textContent = "Preparing the index…";
+    await paint();
+    FILES.forEach((path, i) => {
+        const target = `/app/${path}`;
+        pyodide.FS.mkdirTree(target.slice(0, target.lastIndexOf("/")));
+        pyodide.FS.writeFile(target, contents[i]);
+        contents[i] = null;
+    });
+
+    const info = JSON.parse(pyodide.runPython(SETUP));
+    $("status").textContent = `Ready: ${info.count.toLocaleString("en")} papers, the latest from ${formatDate(info.latest)}.`;
+    $("progress").hidden = true;
+    return pyodide.globals.get("search_json");
+}
+
+function showResult(paper) {
+    const item = $("result").content.cloneNode(true);
+    const title = item.querySelector("h2 a");
+    title.textContent = paper.title;
+    title.href = paper.link;
+    item.querySelector(".meta").textContent =
+        [paper.label, formatDate(paper.published), `similarity ${paper.score.toFixed(3)}`].filter(Boolean).join(" · ");
+    item.querySelector(".authors").textContent =
+        paper.authors.slice(0, 6).join(", ") + (paper.authors.length > 6 ? ` and ${paper.authors.length - 6} more` : "");
+    item.querySelector(".abstract").textContent = paper.abstract;
+    item.querySelector(".pdf").href = paper.pdf;
+    return item;
+}
+
+const ready = start();
+ready.catch(error => {
+    console.error(error);
+    $("progress").hidden = true;
+    $("status").textContent = location.protocol === "file:"
+        ? "Open this page through a web server: run \"python -m http.server\" in the project folder, then go to http://localhost:8000"
+        : `The search could not be loaded (${error.message}). Reload the page to try again.`;
+});
+
+$("form").addEventListener("submit", async event => {
+    event.preventDefault();
+    document.body.classList.add("searched");
+
+    // A search sent while loading waits here, and reads the query only when it can run
+    const search = await ready;
+    const { query, results } = JSON.parse(search($("query").value, Number($("head").value)));
+
+    $("status").textContent = results.length
+        ? `${results.length} most similar papers for “${query}”`
+        : `No papers found for “${query}”. Try other or more specific words.`;
+    $("results").replaceChildren(...results.map(showResult));
+});
+
+$("examples").addEventListener("click", event => {
+    if (event.target.tagName !== "BUTTON") return;
+    $("query").value = event.target.textContent;
+    $("form").requestSubmit();
+});
+</script>
+</body>
+</html>
