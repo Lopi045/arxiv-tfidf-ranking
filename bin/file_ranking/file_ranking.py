@@ -45,8 +45,7 @@ class FileRanking:
         return [
             word.lower()
             for word in tokens
-            if word.isalpha()
-            and word.lower() not in stop_words
+            if word.lower() not in stop_words
         ]
 
 

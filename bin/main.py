@@ -96,6 +96,8 @@ if __name__ == "__main__":
             fr.doc_len = data["doc_len"]
             fr.norms = data["norms"]
 
+    crete_tf(fr, arxivC)
+
     # save the last paper published
     with open(DATABASE / 'last.json', 'w', encoding="utf-8") as f:
         json.dump(last, f)
