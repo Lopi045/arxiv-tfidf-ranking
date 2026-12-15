@@ -3,11 +3,15 @@ import math
 
 from nltk.corpus import stopwords
 from nltk.tokenize import word_tokenize
+from nltk.stem import PorterStemmer
+from nltk.stem import WordNetLemmatizer
 
 
 nltk.download("punkt")
 nltk.download("punkt_tab")
 nltk.download("stopwords")
+nltk.download("wordnet")
+nltk.download("omw-1.4")
 stop_words = set(stopwords.words("english"))
 
 
@@ -42,6 +46,8 @@ class FileRanking:
             list[str]: the words, in order and with repetitions.
         """
         tokens = word_tokenize(corpus)
+        stemmer = PorterStemmer()
+        lemmatizer = WordNetLemmatizer()
         return [
             word.lower()
             for word in tokens

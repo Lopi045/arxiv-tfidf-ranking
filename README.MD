@@ -29,7 +29,8 @@ The approach taken to solve this problem is the **inverted index** algorithm whe
 
 ### Preprocessing
 
-Every corpus (documents and query) is preprocessed starting from the tokenization (to be able later to generate the TF and IDF values). From there all tokens are lowercased, every non-alphabetic token is dropped and English stop words are removed, given that they don't provide any useful information in this type of pipeline.
+Every corpus (documents and query) is preprocessed starting from the tokenization (to be able later to generate the TF and IDF values). From there all tokens are lowercased and English stop words are removed, given that they don't provide any useful information in this type of pipeline.
+It's possibile to view other tesst with other type of prepocessing on the file [Evaluation and error analysis](documentation/Evaluation.md)
 
 ### From the term-document matrix to the inverted index
 
