@@ -6,7 +6,7 @@ This project's goal is to have a search engine on arXiv using the NLP technique 
 
 ## Limitations
 
-There are some known limitations given by arXiv and the dimension of the data, starting from the arXiv API that returns max 10 000 results per query, so the search works only on the last 40 000 papers minus the duplicates across the different categories. Another limitation is the data size: given that the idea of the project is to be functioning on GitHub Pages, I can't store data that are bigger than [100 MB via GitHub](https://docs.github.com/en/repositories/working-with-files/managing-large-files/about-large-files-on-github), so instead of indexing all the content of the papers it **indexes only the abstracts of the papers**.
+There are some known limitations given by arXiv and the dimension of the data, starting from the arXiv API that returns max 10 000 results per query, so the search works only on the last 40 000 papers minus the duplicates across the different categories. Another limitation is the data size: given that the idea of the project is to be functioning on GitHub Pages (https://lopi045.github.io/arxiv-tfidf-ranking/), I can't store data that are bigger than [100 MB via GitHub](https://docs.github.com/en/repositories/working-with-files/managing-large-files/about-large-files-on-github), so instead of indexing all the content of the papers it **indexes only the abstracts of the papers**.
 
 ## Project structure
 
@@ -21,6 +21,7 @@ and a main file that is the runnable one if you intend to download the project a
 ```bash
 pip install -r requirements.txt
 ```
+
 
 ## How it works
 
