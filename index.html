@@ -139,7 +139,10 @@ from main import DATABASE, search
 from file_ranking import FileRanking
 
 fr = FileRanking()
-fr.load_indexes()
+with open(DATABASE / "idexes.json", encoding="utf-8") as f:
+    data = json.load(f)
+fr.tf, fr.doc_len, fr.norms = data["tf"], data["doc_len"], data["norms"]
+
 with open(DATABASE / "papers.json", encoding="utf-8") as f:
     papers = json.load(f)
 

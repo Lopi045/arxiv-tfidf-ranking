@@ -1,20 +1,14 @@
 import nltk
-import json
 import math
 
 from nltk.corpus import stopwords
-from nltk.text import TextCollection
 from nltk.tokenize import word_tokenize
-from pathlib import Path
 
 
 nltk.download("punkt")
 nltk.download("punkt_tab")
 nltk.download("stopwords")
 stop_words = set(stopwords.words("english"))
-
-DATA_DIR = Path(__file__).resolve().parent.parent.parent / "data"
-DATABASE = DATA_DIR / "database"
 
 
 class FileRanking:
@@ -128,29 +122,6 @@ class FileRanking:
         # Generate the normalization of each file
         for doc_id, s in sums.items():
             self.norms[doc_id] =  math.sqrt(s) 
-
-        with open(DATABASE / 'idexes.json', 'w', encoding="utf-8") as f:
-            json.dump({
-                "tf": self.tf,
-                "doc_len": self.doc_len,
-                "norms": self.norms
-            }, f)
-
-
-    def load_indexes(self):
-        """
-        Load the index saved by generate_doc_normalization (idexes.json).
-
-        After this call rank can be used directly, without downloading and
-        preprocessing the papers again.
-        """
-        with open(DATABASE / 'idexes.json', 'r', encoding="utf-8") as f:
-            data = json.load(f)
-
-        self.tf = data["tf"]
-        self.doc_len = data["doc_len"]
-        self.norms = data["norms"]
-
 
 
     def rank(self, query, head=10):

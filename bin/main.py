@@ -24,6 +24,13 @@ def crete_tf(fr, arxivC):
     
     fr.generate_doc_normalization()
 
+    with open(DATABASE / 'idexes.json', 'w', encoding="utf-8") as f:
+        json.dump({
+            "tf": fr.tf,
+            "doc_len": fr.doc_len,
+            "norms": fr.norms
+        }, f)
+
 
 def search(fr, papers, query, head=10):
     """
@@ -81,7 +88,12 @@ if __name__ == "__main__":
             crete_tf(fr, arxivC)
         else:
             # nothing new: load the indexes saved by the last run
-            fr.load_indexes()
+           with open(DATABASE / 'idexes.json', 'r', encoding="utf-8") as f:
+            data = json.load(f)
+
+            fr.tf = data["tf"]
+            fr.doc_len = data["doc_len"]
+            fr.norms = data["norms"]
 
     # save the last paper published
     with open(DATABASE / 'last.json', 'w', encoding="utf-8") as f:
