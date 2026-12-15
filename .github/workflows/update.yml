@@ -1,0 +1,38 @@
+name: Update index
+
+on:
+  schedule:
+    - cron: "0 5 * * 1" # every Monday at 5:00 UTC
+  workflow_dispatch: # button to run it by hand
+
+permissions:
+  contents: write # needed to push the updated files
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.14"
+
+      - run: pip install -r requirements.txt
+
+      # Download the papers and rebuild the index, only if there are new papers
+      - run: python bin/main.py
+
+      # Stop here, without publishing, if arXiv answered with empty pages
+      - name: Check the number of papers
+        run: |
+          python -c "import json; n = len(json.load(open('data/database/papers.json', encoding='utf-8'))); print(n, 'papers'); assert n > 30000"
+
+      # Commit only if the files changed, GitHub Pages publishes the new version
+      - name: Publish the new index
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/database
+          git diff --cached --quiet || (git commit -m "Update index" && git push)
