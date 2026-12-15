@@ -1,5 +1,6 @@
 import json
 import os
+import random
 
 from file_ranking import FileRanking
 from arxiv_client import ArxivClient
@@ -105,7 +106,14 @@ if __name__ == "__main__":
     with open(DATABASE / 'papers.json', 'r', encoding="utf-8") as f:
         papers = json.load(f)
 
-    print(json.dumps(search(fr, papers, "computer graphics separates building"), indent=2, ensure_ascii=False))
+    #print(json.dumps(search(fr, papers, "computer graphics separates building"), indent=2, ensure_ascii=False))
 
+    from file_ranking.evaluation import Evaluation
+
+
+    ev = Evaluation()
+    sample = [papers[i] for i in random.sample(sorted(papers), 1000)]
+    tp, fn, recall = ev.recall(fr, sample)
+    print(f"recall@10: {recall:.1%} | error rate: {1 - recall:.1%}")
     
 
