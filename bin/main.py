@@ -103,7 +103,6 @@ if __name__ == "__main__":
         json.dump(last, f)
 
     
-    
     # Metadata of the papers, saved by crete_tf
     with open(DATABASE / 'papers.json', 'r', encoding="utf-8") as f:
         papers = json.load(f)
@@ -111,8 +110,6 @@ if __name__ == "__main__":
     #print(json.dumps(search(fr, papers, "computer graphics separates building"), indent=2, ensure_ascii=False))
 
     from file_ranking.evaluation import Evaluation
-
-    crete_tf(fr, arxivC)
     
     ev = Evaluation()
     sample = [papers[i] for i in random.sample(sorted(papers), 1000)]
